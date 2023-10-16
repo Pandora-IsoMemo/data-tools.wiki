@@ -7,7 +7,7 @@ In order to add this functionality to different Shiny apps, we developed helper 
 The next sections will present the modules these helper modules: `downloadModel` and `importData`.
 
 ## Store model objects with the module `downloadModel`
-This module is used e.g. in the [BMSC App](https://isomemoapp.com/app/bmsc-beta):
+This module (1) is used e.g. in the [BMSC App](https://isomemoapp.com/app/bmsc-beta):
 
 ![image](https://github.com/Pandora-IsoMemo/data-tools/assets/16759098/6df89a3e-16d6-4b20-abf9-568ecee105e3)
 
@@ -31,7 +31,7 @@ downloadModelUI(id, title = NULL, label = "Download", width = NULL)
 ```
 ### The server function `downloadModelServer()`
 
-The server function is called e.g. [with](https://github.com/Pandora-IsoMemo/bmsc-app/blob/06fc620c00c05231416331748dcae342dfee868d/R/03-modelEstimation.R#L134-L142):
+The server function defines the logic to download a model object. It is called e.g. [with](https://github.com/Pandora-IsoMemo/bmsc-app/blob/06fc620c00c05231416331748dcae342dfee868d/R/03-modelEstimation.R#L134-L142):
 ```R
   downloadModelServer(id = "modelDownload",
                       dat = data,
@@ -99,3 +99,106 @@ downloadModelServer(id,
 ```
 
 ## Import model objects with the module `importData`
+This module (1) is used e.g. in the [BMSC App](https://isomemoapp.com/app/bmsc-beta):
+
+![image](https://github.com/Pandora-IsoMemo/data-tools/assets/16759098/aeaeef94-92c3-4e25-b975-e714c0f17764)
+
+After clicking the button "Import Model" a pop-up window opens to select the source of the import (2). Possible sources are:
+- _Pandora Platform_
+- _File_
+- _Url_
+- _Online Model_
+
+### The UI function `importDataUI()`
+The UI function defines the design of the user input of this module. The UI function can be called [with](https://github.com/Pandora-IsoMemo/bmsc-app/blob/06fc620c00c05231416331748dcae342dfee868d/R/03-modelEstimation.R#L13C7-L13C62):
+```R
+importDataUI(id = ns("modelImport"), label = "Import Model")
+```
+Following parameters are [available](https://github.com/Pandora-IsoMemo/data-tools/blob/6cf0e9d186429674a64961034f813043285628cb/R/02-importData.R#L5-L7):
+```R
+#' @param id id of module
+#' @param label label of button
+#' @rdname importData
+```
+With default values:
+```R
+importDataUI(id, label = "Import Data")
+```
+### The server function `importDataServer()`
+
+**Setup the import:**
+
+The server function defines the logic to import a model object. It is called e.g. [with](https://github.com/Pandora-IsoMemo/bmsc-app/blob/06fc620c00c05231416331748dcae342dfee868d/R/03-modelEstimation.R#L144):
+```R
+  uploadedModel <- importDataServer(id = "modelImport",
+                                    defaultSource = "file",
+                                    ignoreWarnings = TRUE,
+                                    importType = "model",
+                                    fileExtension = "bmsc",
+                                    rPackageName = "BMSCApp")
+  
+```
+
+Following parameters are [available](https://github.com/Pandora-IsoMemo/data-tools/blob/6cf0e9d186429674a64961034f813043285628cb/R/02-importData.R#L18-L45):
+```R
+#' @param id namespace id
+#' @param title title of data import module
+#' @param defaultSource (character) default source for input "Source", e.g. "ckan", "file", or "url"
+#' @param ignoreWarnings TRUE to enable imports in case of warnings
+#' @param importType (character) type of import, either "data" or "model"
+#' @param rowNames (reactive) use this for rownames of imported data. This parameter is ignored if importType == "model"
+#' @param colNames (reactive) use this for colnames of imported data. This parameter is ignored if importType == "model"
+#' @param customWarningChecks list of reactive(!) functions which will be executed after importing
+#'  of data.
+#'   functions need to return TRUE if check is successful or a character with a warning otherwise.
+#'   This parameter is ignored if importType == "model"
+#' @param customErrorChecks list of reactive(!) functions which will be executed after importing
+#' of data.
+#'   functions need to return TRUE if check is successful or a character with a warning otherwise.
+#'   This parameter is ignored if importType == "model"
+#' @param batch (logical) use batch import. This parameter is ignored if importType == "model"
+#' @param outputAsMatrix (logical) TRUE if output must be a matrix,
+#'  e.g. for batch = TRUE in Resources. This parameter is ignored if importType == "model"
+#' @param fileExtension (character) (otional) app specific file extension, e.g. "resources", "bmsc",
+#'  "bpred", or (app-unspecific) "zip". Only files with this extension are valid for import.
+#' @param onlySettings (logical) if TRUE allow only upload of user inputs and user data.
+#'  This parameter is ignored if importType == "data"
+#' @param mainFolder (character) folder containing all loadable .zip files.
+#'   This parameter is ignored if importType == "data"
+#' @param subFolder (character) (optional) subfolder containing loadable .zip files.
+#'  This parameter is ignored if importType == "data"
+#' @param rPackageName (character) If not NULL, than the uploaded file must be a downloaded file
+#'  from this R package. This parameter is ignored if importType == "data"
+```
+
+**Update of data:**
+```R
+  observe(priority = 100, {
+    req(length(uploadedModel()) > 0, uploadedModel()[[1]][["data"]])
+    
+    ## update data ----
+    data(uploadedModel()[[1]][["data"]])
+    ## reset and update notes
+    modelNotes("")
+    modelNotes(uploadedModel()[[1]][["notes"]])
+  }) %>%
+    bindEvent(uploadedModel())
+```
+**Update of inputs and model objects:**
+```R  
+  observe(priority = 50, {
+    req(length(uploadedModel()) > 0, uploadedModel()[[1]][["inputs"]])
+    
+    ## update inputs ----
+    uploadedInputs <- uploadedModel()[[1]][["inputs"]]
+    inputIDs <- names(uploadedInputs)
+    inputIDs <- inputIDs[inputIDs %in% names(input)]
+    for (i in 1:length(inputIDs)) {
+      session$sendInputMessage(inputIDs[i],  list(value = uploadedInputs[[inputIDs[i]]]) )
+    }
+    
+    ## update model ----
+    m(uploadedModel()[[1]][["model"]])
+  }) %>%
+    bindEvent(uploadedModel())
+```
