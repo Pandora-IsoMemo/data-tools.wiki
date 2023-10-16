@@ -190,7 +190,7 @@ Following parameters do have default values and can be specified optionally:
                              onlySettings = FALSE
 ```
 
-**Update of data and model notes:**
+**Update of data and model notes:** It is a good idea to prioritize the upload, and first load the data and the notes.
 ```R
   observe(priority = 100, {
     req(length(uploadedModel()) > 0, uploadedModel()[[1]][["data"]])
@@ -203,7 +203,7 @@ Following parameters do have default values and can be specified optionally:
   }) %>%
     bindEvent(uploadedModel())
 ```
-**Update of inputs and model objects:**
+**Update of inputs and model objects:** When data was loaded, there possibly are updates of some data-dependent default input choices or ranges. It is saver to upload input values separately and afterwards followed by the update of the model object. This can be achieved with a samller `priority` value than the value above.
 ```R  
   observe(priority = 50, {
     req(length(uploadedModel()) > 0, uploadedModel()[[1]][["inputs"]])
