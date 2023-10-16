@@ -25,14 +25,17 @@ Following parameters are [available](https://github.com/Pandora-IsoMemo/data-too
 #' @param label button label
 #' @param width width of inputs in percent
 ```
-With default values:
+Following parameters do have default values and can be specified optionally:
 ```R
-downloadModelUI(id, title = NULL, label = "Download", width = NULL)
+title = NULL, 
+label = "Download", 
+width = NULL
 ```
 ### The server function `downloadModelServer()`
 
 The server function defines the logic to download a model object. It is called e.g. [with](https://github.com/Pandora-IsoMemo/bmsc-app/blob/06fc620c00c05231416331748dcae342dfee868d/R/03-modelEstimation.R#L134-L142):
 ```R
+  modelNotes <- reactiveVal()
   downloadModelServer(id = "modelDownload",
                       dat = data,
                       inputs = input,
@@ -81,13 +84,8 @@ Following parameters are [available](https://github.com/Pandora-IsoMemo/data-too
 #' @param compressionLevel A number between 1 and 9. 9 compresses best, but it also takes the
 #'  longest.
 ```
-Default values are:
+Following parameters do have default values and can be specified optionally:
 ```R
-downloadModelServer(id,
-           dat,
-           inputs,
-           model,
-           rPackageName,
            subFolder = NULL,
            fileExtension = "zip",
            helpHTML = "",
@@ -95,7 +93,7 @@ downloadModelServer(id,
            triggerUpdate = reactive(TRUE),
            onlySettings = FALSE,
            compress = TRUE,
-           compressionLevel = 9)
+           compressionLevel = 9
 ```
 
 ## Import model objects with the module `importData`
@@ -120,9 +118,9 @@ Following parameters are [available](https://github.com/Pandora-IsoMemo/data-too
 #' @param label label of button
 #' @rdname importData
 ```
-With default values:
+Following parameters do have default values and can be specified optionally:
 ```R
-importDataUI(id, label = "Import Data")
+label = "Import Data"
 ```
 ### The server function `importDataServer()`
 
@@ -171,7 +169,7 @@ Following parameters are [available](https://github.com/Pandora-IsoMemo/data-too
 #'  from this R package. This parameter is ignored if importType == "data"
 ```
 
-**Update of data:**
+**Update of data and model notes:**
 ```R
   observe(priority = 100, {
     req(length(uploadedModel()) > 0, uploadedModel()[[1]][["data"]])
