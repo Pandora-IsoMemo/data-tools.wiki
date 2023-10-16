@@ -169,6 +169,27 @@ Following parameters are [available](https://github.com/Pandora-IsoMemo/data-too
 #'  from this R package. This parameter is ignored if importType == "data"
 ```
 
+Following parameters do have default values and can be specified optionally:
+```R
+                             title = "",
+                             defaultSource = "ckan",
+                             ignoreWarnings = FALSE,
+                             importType = "data",
+                             # parameters for data upload
+                             rowNames = reactiveVal(NULL),
+                             colNames = reactiveVal(NULL),
+                             customWarningChecks = list(),
+                             customErrorChecks = list(),
+                             batch = FALSE,
+                             outputAsMatrix = FALSE,
+                             # parameters for model upload
+                             fileExtension = "zip",
+                             mainFolder = "predefinedModels",
+                             subFolder = NULL,
+                             rPackageName = "",
+                             onlySettings = FALSE
+```
+
 **Update of data and model notes:**
 ```R
   observe(priority = 100, {
