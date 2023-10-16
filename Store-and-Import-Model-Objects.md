@@ -198,7 +198,7 @@ Following parameters are [available](https://github.com/Pandora-IsoMemo/data-too
     }
     
     ## update model ----
-    m(uploadedModel()[[1]][["model"]])
+    model(uploadedModel()[[1]][["model"]])
   }) %>%
     bindEvent(uploadedModel())
 ```
