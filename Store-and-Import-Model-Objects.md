@@ -4,7 +4,7 @@ It became very useful be able
 - to upload the model results at a later time in a new session
 
 In order to add this functionality to different Shiny apps, we developed helper modules that can be applied across the apps.
-The next sections will present the modules these helper modules: `downloadModel` and `importData` from our package `DataTools`.
+The next sections will present the modules these helper modules: `downloadModel` and `importData` from our R package `DataTools`.
 
 ## Store model objects with the module `downloadModel`
 This module (1) is used e.g. in the [BMSC App](https://isomemoapp.com/app/bmsc-beta):
